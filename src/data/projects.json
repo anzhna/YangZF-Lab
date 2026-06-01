@@ -1,0 +1,58 @@
+[
+  {
+    "title": "医院智能挂号系统",
+    "desc": "支持高并发在线挂号与智能分诊的后端业务系统，围绕稳定性、缓存治理和分布式事务设计。",
+    "tech": [
+      "SpringBoot",
+      "Redis",
+      "MySQL",
+      "Redisson",
+      "Sentinel",
+      "Seata"
+    ],
+    "highlights": [
+      "布隆过滤器",
+      "多级缓存",
+      "分布式锁",
+      "缓存防御体系"
+    ],
+    "github": "",
+    "demo": "https://his.xxx.com"
+  },
+  {
+    "title": "RAG课程问答系统",
+    "desc": "基于知识库和大模型的课程问答平台，支持文档检索、知识图谱增强和回答重排序。",
+    "tech": [
+      "RagFlow",
+      "Neo4j",
+      "ElasticSearch",
+      "百炼大模型"
+    ],
+    "highlights": [
+      "RAG",
+      "知识图谱",
+      "向量检索",
+      "Rerank"
+    ],
+    "github": "",
+    "demo": "https://rag.xxx.com"
+  },
+  {
+    "title": "YangZF Lab Portal",
+    "desc": "个人技术门户与项目统一入口，后续可扩展博客、AI Agent、在线 Demo 和项目实验室。",
+    "tech": [
+      "Vue3",
+      "Vite",
+      "Naive UI",
+      "Vue Router"
+    ],
+    "highlights": [
+      "配置化项目数据",
+      "响应式布局",
+      "深色主题",
+      "Vercel部署"
+    ],
+    "github": "",
+    "demo": ""
+  }
+]
