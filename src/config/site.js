@@ -9,7 +9,6 @@ export const siteConfig = {
     { label: 'Home', to: '/' },
     { label: 'Projects', to: '/projects' },
     { label: 'Blog', to: '/blog' },
-    { label: 'Archive', to: '/archive' },
     { label: 'About', to: '/about' }
   ],
   techStack: [

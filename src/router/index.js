@@ -32,10 +32,11 @@ const routes = [
     meta: { title: '关于我 - YangZF Lab' }
   },
   {
-    path: '/archive',
-    name: 'archive',
-    component: () => import('@/views/ArchiveView.vue'),
-    meta: { title: '归档 - YangZF Lab' }
+    // 分类页:支持中文路径(会自动 encode/decode)
+    path: '/category/:category',
+    name: 'category',
+    component: () => import('@/views/CategoryView.vue'),
+    meta: { title: '分类 - YangZF Lab' }
   },
   {
     // catch-all 404:匹配所有未定义路由

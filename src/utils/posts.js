@@ -6,25 +6,30 @@
  *   - 详情页通过动态 import 按需加载完整模块(走 markdown-it 插件渲染 html)
  *   - 保留 raw 文本用于全文搜索
  *   - 支持 internal / external 双源切换(接入 Obsidian 仓库)
+ *   - 分类(category)由文件路径的一级目录名自动生成,无需 frontmatter
  */
 
 import { contentConfig } from '@/config/content'
 
-// —— 内部源:src/content/posts/ ——
-const rawModulesInternal = import.meta.glob('/src/content/posts/*.md', {
+// —— 内部源:src/content/posts/(递归读取多级子目录,适配 Obsidian 同步结构) ——
+const rawModulesInternal = import.meta.glob('/src/content/posts/**/*.md', {
   eager: true,
   query: '?raw',
   import: 'default'
 })
-const postModulesInternal = import.meta.glob('/src/content/posts/*.md')
+const postModulesInternal = import.meta.glob('/src/content/posts/**/*.md', {
+  eager: true
+})
 
 // —— 外部源:项目根目录/content/posts/(Obsidian 仓库接入点) ——
-const rawModulesExternal = import.meta.glob('/content/posts/*.md', {
+const rawModulesExternal = import.meta.glob('/content/posts/**/*.md', {
   eager: true,
   query: '?raw',
   import: 'default'
 })
-const postModulesExternal = import.meta.glob('/content/posts/*.md')
+const postModulesExternal = import.meta.glob('/content/posts/**/*.md', {
+  eager: true
+})
 
 /**
  * 简单 frontmatter 解析器
@@ -55,10 +60,51 @@ const calculateReadingTime = (content) => {
   return Math.max(1, Math.ceil(minutes))
 }
 
-// 从文件路径提取 slug
-const extractSlug = (path) => {
-  const match = path.match(/\/([^/]+)\.md$/)
+/**
+ * 从 glob 路径生成 slug(用相对 posts 目录的完整路径,避免多级目录同名冲突)
+ * /src/content/posts/java公开课/Bean的生命周期.md → java公开课/Bean的生命周期
+ */
+const buildSlug = (path) => {
+  const match = path.match(/\/posts\/(.+)\.md$/)
   return match ? match[1] : ''
+}
+
+/**
+ * 从 glob 路径提取分类(一级目录名)
+ * /src/content/posts/java公开课/Bean的生命周期.md → java公开课
+ * /src/content/posts/2026-07-redis.md → 未分类
+ */
+const DEFAULT_CATEGORY = '未分类'
+const buildCategory = (path) => {
+  const match = path.match(/\/posts\/([^/]+)/)
+  if (!match) return DEFAULT_CATEGORY
+  const seg = match[1]
+  // 如果第一段本身就是文件名(说明在 posts 根目录),归为未分类
+  if (seg.endsWith('.md')) return DEFAULT_CATEGORY
+  return seg
+}
+
+/**
+ * 从文件名提取标题(去掉扩展名)
+ */
+const extractTitleFromFilename = (path) => {
+  const match = path.match(/\/([^/]+)\.md$/)
+  return match ? match[1] : '无标题'
+}
+
+/**
+ * 自动截取正文前 N 个字作为 excerpt
+ */
+const buildExcerpt = (content, maxLen = 100) => {
+  if (!content) return ''
+  const text = content
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[[^\]]*\]\([^)]*\)/g, '$1')
+    .replace(/[#>*_`~\-]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return text.length > maxLen ? text.slice(0, maxLen) + '…' : text
 }
 
 /**
@@ -68,24 +114,42 @@ const extractSearchableContent = (raw) => {
   return raw.replace(/^---\r?\n[\s\S]*?\r?\n---/, '').toLowerCase()
 }
 
+const DEFAULT_TAG = '技术笔记'
+const todayISO = () => new Date().toISOString().slice(0, 10)
+
+/**
+ * 判断文件是否应被过滤(模板、隐藏文件)
+ */
+const shouldSkip = (path) => {
+  const filename = path.split('/').pop()
+  return filename.startsWith('_') || filename.startsWith('.')
+}
+
 /**
  * 把 glob 结果转成文章对象数组
+ * 对缺失 frontmatter 的文件做兜底:
+ *   - title 取文件名
+ *   - date 取当前日期
+ *   - tag 默认"技术笔记"
+ *   - category 取一级目录名(优先),无目录则"未分类"
+ *   - excerpt 取正文前 100 字
  */
 const buildPosts = (rawEntries, source) => {
   return rawEntries
-    .filter(([path]) => !path.split('/').pop().startsWith('_'))
+    .filter(([path]) => !shouldSkip(path))
     .map(([path, raw]) => {
       const fm = parseFrontmatter(raw)
-      const slug = extractSlug(path)
+      const slug = buildSlug(path)
+      const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---/, '')
       return {
         slug,
-        // slug 加源前缀避免 both 模式下冲突
         _source: source,
-        title: fm.title || '无标题',
-        date: fm.date || '',
-        tag: fm.tag || '',
-        category: fm.category || fm.tag || '',
-        excerpt: fm.excerpt || '',
+        title: fm.title || extractTitleFromFilename(path),
+        date: fm.date || todayISO(),
+        tag: fm.tag || DEFAULT_TAG,
+        // category 优先取目录名,frontmatter 可覆盖
+        category: fm.category || buildCategory(path),
+        excerpt: fm.excerpt || buildExcerpt(body),
         readingTime: calculateReadingTime(raw),
         _searchable: extractSearchableContent(raw)
       }
@@ -123,12 +187,12 @@ export const getLatestPosts = (n) => posts.slice(0, n)
 
 /**
  * 按 slug 查文章元数据(同步,轻量)
- * 兼容 both 模式下可能存在的源前缀
  */
 export const getPostBySlug = (slug) => posts.find((p) => p.slug === slug)
 
 /**
- * 异步加载完整文章内容(详情页用,按需加载 html)
+ * 加载完整文章内容(详情页用,含渲染后 html)
+ * 由于使用 eager glob,所有文章在构建时已收集,同步返回
  */
 export const loadPostContent = async (slug) => {
   const post = posts.find((p) => p.slug === slug)
@@ -137,14 +201,13 @@ export const loadPostContent = async (slug) => {
   const path = `/src/content/posts/${slug}.md`
   const externalPath = `/content/posts/${slug}.md`
 
-  let loader = null
+  let mod = null
   if (post._source === 'external') {
-    loader = postModulesExternal[externalPath]
+    mod = postModulesExternal[externalPath]
   } else {
-    loader = postModulesInternal[path]
+    mod = postModulesInternal[path]
   }
-  if (!loader) return null
-  const mod = await loader()
+  if (!mod) return null
   return mod.default
 }
 
@@ -170,7 +233,6 @@ export const getBlogStats = () => {
 
 /**
  * 标签统计:返回 [{ tag, count }],按 count 倒序
- * 用于博客页顶部分类筛选条
  */
 export const getTagStats = () => {
   const map = new Map()
@@ -195,54 +257,58 @@ export const getAllTags = () => getTagStats().map((t) => t.tag)
 export const getRelatedPosts = (slug, n = 3) => {
   const current = posts.find((p) => p.slug === slug)
   if (!current) return []
+  // 优先同标签,其次同分类
   const sameTag = posts.filter(
     (p) => p.slug !== slug && p.tag && p.tag === current.tag
   )
-  if (sameTag.length <= n) return sameTag
+  if (sameTag.length <= n) {
+    // 不够再用同分类补
+    const sameCategory = posts.filter(
+      (p) =>
+        p.slug !== slug &&
+        p.category === current.category &&
+        !sameTag.includes(p)
+    )
+    return [...sameTag, ...sameCategory].slice(0, n)
+  }
   return sameTag.slice(0, n)
 }
 
 /**
- * 搜索:标题 + 标签 + 摘要 + 全文,返回匹配的 slug 列表
- * 大小写不敏感
+ * 搜索:标题 + 标签 + 摘要 + 全文,返回匹配的文章数组
  */
 export const searchPosts = (keyword) => {
-  if (!keyword) return posts.map((p) => p.slug)
+  if (!keyword) return posts.slice()
   const kw = keyword.toLowerCase().trim()
-  if (!kw) return posts.map((p) => p.slug)
-  return posts
-    .filter((p) => {
-      return (
-        p.title.toLowerCase().includes(kw) ||
-        p.tag.toLowerCase().includes(kw) ||
-        p.excerpt.toLowerCase().includes(kw) ||
-        p._searchable.includes(kw)
-      )
-    })
-    .map((p) => p.slug)
+  if (!kw) return posts.slice()
+  return posts.filter((p) => {
+    return (
+      p.title.toLowerCase().includes(kw) ||
+      p.tag.toLowerCase().includes(kw) ||
+      p.excerpt.toLowerCase().includes(kw) ||
+      p._searchable.includes(kw)
+    )
+  })
 }
 
 /**
- * 归档结构:按年份 → 月份 分组
- * 返回 [{ year, months: [{ month, posts: [...] }] }]
+ * 全部分类(含数量),按文章数倒序
+ * 返回 [{ name, count }]
  */
-export const getArchive = () => {
-  const yearMap = new Map()
+export const getCategories = () => {
+  const map = new Map()
   posts.forEach((p) => {
-    if (!p.date) return
-    const [year, month] = p.date.split('-')
-    if (!yearMap.has(year)) yearMap.set(year, new Map())
-    const monthMap = yearMap.get(year)
-    if (!monthMap.has(month)) monthMap.set(month, [])
-    monthMap.get(month).push(p)
+    const c = p.category || DEFAULT_CATEGORY
+    map.set(c, (map.get(c) || 0) + 1)
   })
+  return Array.from(map.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count)
+}
 
-  return Array.from(yearMap.entries())
-    .sort((a, b) => b[0] - a[0]) // 年份倒序
-    .map(([year, monthMap]) => ({
-      year,
-      months: Array.from(monthMap.entries())
-        .sort((a, b) => b[0] - a[0]) // 月份倒序
-        .map(([month, items]) => ({ month, posts: items }))
-    }))
+/**
+ * 获取指定分类下的全部文章(按 date 倒序)
+ */
+export const getPostsByCategory = (category) => {
+  return posts.filter((p) => (p.category || DEFAULT_CATEGORY) === category)
 }

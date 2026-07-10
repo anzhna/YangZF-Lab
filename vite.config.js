@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { join, basename } from 'node:path'
+import { join, basename, relative } from 'node:path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import MarkdownIt from 'markdown-it'
@@ -47,8 +47,43 @@ const SITE_TITLE = 'YangZF Lab'
 const SITE_DESC = '记录学习、开发、思考与实践。'
 
 /**
+ * 递归收集 posts 目录下的全部 .md 文件路径(适配 Obsidian 多级子目录)
+ */
+const walkMdFiles = (dir) => {
+  if (!existsSync(dir)) return []
+  const result = []
+  const entries = readdirSync(dir, { withFileTypes: true })
+  for (const entry of entries) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      result.push(...walkMdFiles(full))
+    } else if (
+      entry.isFile() &&
+      entry.name.endsWith('.md') &&
+      !entry.name.startsWith('_') &&
+      !entry.name.startsWith('.')
+    ) {
+      result.push(full)
+    }
+  }
+  return result
+}
+
+/**
+ * 从相对路径提取分类(一级目录名)
+ * java公开课/Bean.md → java公开课
+ * 2026-07-redis.md → 未分类
+ */
+const DEFAULT_CATEGORY = '未分类'
+const buildCategoryFromPath = (relPath) => {
+  const seg = relPath.split('/')[0]
+  if (!seg || seg.endsWith('.md')) return DEFAULT_CATEGORY
+  return seg
+}
+
+/**
  * 收集 posts 目录下的全部文章(用于 RSS 生成)
- * 同时扫描 internal 与 external 两个目录,保证 RSS 与页面一致
+ * 递归扫描 internal 与 external 两个目录,与 posts.js 逻辑保持一致
  */
 const collectPostsForRss = () => {
   const dirs = [
@@ -57,18 +92,17 @@ const collectPostsForRss = () => {
   ]
   const items = []
   dirs.forEach((dir) => {
-    if (!existsSync(dir)) return
-    readdirSync(dir).forEach((file) => {
-      if (!file.endsWith('.md') || file.startsWith('_')) return
-      const full = join(dir, file)
+    const files = walkMdFiles(dir)
+    files.forEach((full) => {
       const raw = readFileSync(full, 'utf-8')
       const { data: fm } = matter(raw)
-      const slug = basename(file, '.md')
+      const relPath = relative(dir, full).replace(/\\/g, '/').replace(/\.md$/, '')
       items.push({
-        slug,
-        title: fm.title || slug,
-        date: fm.date || '',
-        tag: fm.tag || '',
+        slug: relPath,
+        title: fm.title || basename(full, '.md'),
+        date: fm.date || new Date().toISOString().slice(0, 10),
+        tag: fm.tag || '技术笔记',
+        category: fm.category || buildCategoryFromPath(relPath),
         excerpt: fm.excerpt || ''
       })
     })
