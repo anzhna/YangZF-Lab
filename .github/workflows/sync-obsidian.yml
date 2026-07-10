@@ -1,0 +1,41 @@
+name: Sync Obsidian Blog
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 拉取博客仓库
+      - name: Checkout blog repository
+        uses: actions/checkout@v4
+
+
+      # 拉取私有 Obsidian 仓库
+      - name: Clone private obsidian repository
+        run: |
+          git clone https://${{ secrets.OBSIDIAN_TOKEN }}@github.com/anzhna/obsidian.git obsidian
+
+
+      # 同步 Markdown 文件
+      - name: Sync markdown files
+        run: |
+          rm -rf src/content/posts/*
+          cp -r obsidian/Blog/* src/content/posts/
+
+
+      # 提交同步结果
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+
+          git add .
+
+          git commit -m "sync obsidian blog" || exit 0
+
+          git push
