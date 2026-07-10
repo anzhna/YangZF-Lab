@@ -1,7 +1,7 @@
 <template>
   <header class="page-header reveal">
-    <p class="eyebrow">{{ eyebrow }}</p>
-    <h1>{{ title }}</h1>
+    <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
+    <h1 class="title">{{ title }}</h1>
     <p v-if="description" class="description">{{ description }}</p>
   </header>
 </template>
@@ -10,7 +10,7 @@
 defineProps({
   eyebrow: {
     type: String,
-    default: 'YangZF Lab'
+    default: ''
   },
   title: {
     type: String,
@@ -25,30 +25,45 @@ defineProps({
 
 <style scoped>
 .page-header {
-  max-width: 780px;
-  padding-top: 42px;
+  max-width: var(--reading-max);
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-6);
 }
 
 .eyebrow {
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-3);
   color: var(--color-accent);
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-h1 {
+.title {
   margin: 0;
   color: var(--color-heading);
-  font-size: clamp(2.4rem, 6vw, 5.2rem);
-  line-height: 1.02;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .description {
-  max-width: 680px;
-  margin: 22px 0 0;
-  color: var(--color-muted);
-  font-size: 1.05rem;
-  line-height: 1.8;
+  max-width: var(--reading-max);
+  margin: var(--space-4) 0 0;
+  color: var(--color-secondary);
+  font-size: var(--text-md);
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .page-header {
+    padding-top: var(--space-10);
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+  }
 }
 </style>

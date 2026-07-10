@@ -1,123 +1,185 @@
 <template>
-  <section class="section-shell about-page">
+  <section class="section-shell about-page section-padding">
     <PageHeader
-      eyebrow="About"
-      title="是不是很想了解我"
-      description="这里只展示学习经历、技术方向、实习经历和联系方式，深入了解请加我微信"
+      eyebrow="关于"
+      title="关于我"
+      description="这里展示学习经历、技术方向与联系方式,深入了解请加微信。"
     />
 
     <div class="about-grid">
-      <GlassCard class="profile-card reveal">
-        <h2>Profile</h2>
-        <dl>
-          <div>
+      <section class="about-block reveal">
+        <h2 class="about-block__title">个人简介</h2>
+        <dl class="profile-list">
+          <div class="profile-item">
             <dt>学校</dt>
-            <dd>辽宁石油化工大学</dd>
+            <dd>{{ profileConfig.basic.school }}</dd>
           </div>
-          <div>
+          <div class="profile-item">
+            <dt>专业</dt>
+            <dd>{{ profileConfig.basic.major }}</dd>
+          </div>
+          <div class="profile-item">
             <dt>技术方向</dt>
-            <dd>Java 后端、分布式系统、ai应用</dd>
+            <dd>{{ profileConfig.basic.direction }}</dd>
           </div>
-          <div>
-            <dt>实习经历</dt>
-            <dd>2024年7月-2025年2月 上海宇据科技有限公司
-                     2026年1月-2026年4月 新开普股份有限公司</dd>
-          </div>
-          <div>
+          <div class="profile-item">
             <dt>联系方式</dt>
             <dd>
-              <a :href="`mailto:${siteConfig.email}`">{{ siteConfig.email }}</a>
+              <a :href="`mailto:${siteConfig.email}`" class="link">{{ siteConfig.email }}</a>
             </dd>
           </div>
         </dl>
-      </GlassCard>
+      </section>
 
-      <GlassCard class="focus-card reveal">
-        <h2>Focus Areas</h2>
-        <ul>
-          <li v-for="item in siteConfig.focusAreas" :key="item">{{ item }}</li>
+      <section class="about-block reveal">
+        <h2 class="about-block__title">实习经历</h2>
+        <ul class="experience-list">
+          <li
+            v-for="exp in profileConfig.experiences"
+            :key="exp.org"
+            class="experience-item"
+          >
+            <span class="experience-item__period">{{ exp.period }}</span>
+            <span class="experience-item__org">{{ exp.org }}</span>
+            <span class="experience-item__role">{{ exp.role }}</span>
+            <p class="experience-item__desc">{{ exp.desc }}</p>
+          </li>
         </ul>
-      </GlassCard>
+      </section>
     </div>
   </section>
 </template>
 
 <script setup>
-import GlassCard from '@/components/common/GlassCard.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { siteConfig } from '@/config/site'
+import { profileConfig } from '@/config/profile'
 </script>
 
 <style scoped>
-.about-page {
-  padding-bottom: 88px;
-}
-
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: 22px;
-  margin-top: 36px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-8);
 }
 
-.profile-card,
-.focus-card {
-  padding: 30px;
+.about-block {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
-h2 {
-  margin: 0 0 24px;
+.about-block:nth-child(1) {
+  grid-column: 1 / -1;
+}
+
+.about-block__title {
+  margin: 0 0 var(--space-5);
   color: var(--color-heading);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
 }
 
-dl {
+/* —— Profile —— */
+.profile-list {
   display: grid;
-  gap: 22px;
+  gap: var(--space-4);
   margin: 0;
 }
 
-dl div {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-  padding-bottom: 18px;
+.profile-item {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
 }
 
-dt {
-  margin-bottom: 8px;
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  text-transform: uppercase;
+.profile-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
-dd {
-  margin: 0;
+.profile-item dt {
   color: var(--color-muted);
-  line-height: 1.75;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
 }
 
-a {
-  color: var(--color-heading);
+.profile-item dd {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-base);
+  line-height: 1.6;
 }
 
-ul {
+.link {
+  color: var(--color-accent);
+}
+
+.link:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* —— Experience —— */
+.experience-list {
   display: grid;
-  gap: 12px;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-li {
-  border: 1px solid rgba(125, 211, 252, 0.16);
-  border-radius: 8px;
-  padding: 14px 16px;
-  color: #dbeafe;
-  background: rgba(14, 165, 233, 0.08);
+.experience-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
 }
 
-@media (max-width: 860px) {
+.experience-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.experience-item__period {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.experience-item__org {
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.experience-item__role {
+  color: var(--color-secondary);
+  font-size: var(--text-sm);
+}
+
+.experience-item__desc {
+  margin: 4px 0 0;
+  color: var(--color-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
   .about-grid {
     grid-template-columns: 1fr;
+  }
+
+  .profile-item {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
   }
 }
 </style>

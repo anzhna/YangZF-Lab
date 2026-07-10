@@ -1,5 +1,5 @@
 <template>
-  <n-config-provider :theme="darkTheme" :theme-overrides="themeOverrides">
+  <n-config-provider :theme="null" :theme-overrides="themeOverrides">
     <n-message-provider>
       <n-loading-bar-provider>
         <SiteShell />
@@ -9,31 +9,68 @@
 </template>
 
 <script setup>
-import { darkTheme } from 'naive-ui'
 import SiteShell from '@/layouts/SiteShell.vue'
 
 const themeOverrides = {
   common: {
-    primaryColor: '#5eead4',
-    primaryColorHover: '#7dd3fc',
-    primaryColorPressed: '#2dd4bf',
-    bodyColor: '#070b14',
-    cardColor: 'rgba(15, 23, 42, 0.72)',
-    borderColor: 'rgba(148, 163, 184, 0.18)',
-    textColorBase: '#e5edf7',
-    textColor1: '#f8fafc',
-    textColor2: '#cbd5e1',
-    textColor3: '#94a3b8'
+    primaryColor: '#2563EB',
+    primaryColorHover: '#1D4ED8',
+    primaryColorPressed: '#1E40AF',
+    primaryColorSuppl: '#2563EB',
+    bodyColor: '#FFFFFF',
+    cardColor: '#FFFFFF',
+    modalColor: '#FFFFFF',
+    popoverColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
+    dividerColor: '#E5E7EB',
+    textColorBase: '#111111',
+    textColor1: '#111111',
+    textColor2: '#666666',
+    textColor3: '#9CA3AF',
+    borderRadius: '8px',
+    borderRadiusSmall: '6px',
+    fontFamily:
+      '"Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
+    fontWeight: '400',
+    fontSize: '14px'
   },
   Card: {
+    color: '#FFFFFF',
+    colorModal: '#FFFFFF',
     borderRadius: '8px',
-    color: 'rgba(15, 23, 42, 0.68)'
+    borderColor: '#E5E7EB'
   },
   Button: {
-    borderRadiusMedium: '8px'
+    borderRadiusMedium: '8px',
+    borderRadiusLarge: '8px',
+    fontWeight: '500'
   },
   Tag: {
-    borderRadius: '6px'
+    borderRadius: '6px',
+    fontWeightStrong: '500'
+  },
+  Input: {
+    borderRadius: '8px',
+    border: '1px solid #E5E7EB',
+    borderHover: '1px solid #9CA3AF',
+    borderFocus: '1px solid #2563EB',
+    boxShadowFocus: '0 0 0 2px rgba(37, 99, 235, 0.12)'
+  },
+  Select: {
+    peers: {
+      InternalSelection: {
+        borderRadius: '8px',
+        border: '1px solid #E5E7EB',
+        borderHover: '1px solid #9CA3AF',
+        borderFocus: '1px solid #2563EB',
+        borderActive: '1px solid #2563EB',
+        boxShadowFocus: '0 0 0 2px rgba(37, 99, 235, 0.12)',
+        boxShadowActive: '0 0 0 2px rgba(37, 99, 235, 0.12)'
+      }
+    }
+  },
+  Empty: {
+    textColor: '#9CA3AF'
   }
 }
 </script>

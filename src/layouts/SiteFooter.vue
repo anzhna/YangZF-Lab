@@ -1,14 +1,19 @@
 <template>
   <footer class="site-footer">
-    <div>
-      <strong>{{ siteConfig.name }}</strong>
-      <span>Build systems. Ship demos. Keep learning.</span>
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <strong>{{ siteConfig.owner }} Lab</strong>
+        <span>构建系统,交付作品,持续学习。</span>
+      </div>
+
+      <nav class="site-footer__links" aria-label="Footer links">
+        <a :href="siteConfig.github" target="_blank" rel="noreferrer">GitHub</a>
+        <a :href="`mailto:${siteConfig.email}`">邮箱</a>
+      </nav>
     </div>
-    <nav aria-label="Footer links">
-      <a :href="siteConfig.github" target="_blank" rel="noreferrer">GitHub</a>
-      <a :href="`mailto:${siteConfig.email}`">{{ siteConfig.email }}</a>
-      <span>Copyright © {{ year }} {{ siteConfig.owner }}</span>
-    </nav>
+    <div class="site-footer__bottom">
+      <span>© {{ year }} {{ siteConfig.owner }}. 保留所有权利。</span>
+    </div>
   </footer>
 </template>
 
@@ -20,43 +25,67 @@ const year = new Date().getFullYear()
 
 <style scoped>
 .site-footer {
-  position: relative;
-  z-index: 1;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.site-footer__inner {
   display: flex;
-  gap: 24px;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 34px clamp(20px, 5vw, 72px);
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
-  color: var(--color-subtle);
-  background: rgba(5, 7, 13, 0.54);
+  gap: 24px;
+  flex-wrap: wrap;
+  width: min(var(--container-max), calc(100% - 40px));
+  margin: 0 auto;
+  padding: var(--space-12) 0 var(--space-6);
 }
 
-.site-footer div,
-.site-footer nav {
+.site-footer__brand {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.site-footer__brand strong {
+  color: var(--color-heading);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.site-footer__brand span {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.site-footer__links {
+  display: flex;
+  gap: 20px;
   align-items: center;
 }
 
-strong {
-  color: var(--color-heading);
+.site-footer__links a {
+  color: var(--color-secondary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
 }
 
-a {
-  color: var(--color-subtle);
-  text-decoration: none;
-}
-
-a:hover {
+.site-footer__links a:hover {
   color: var(--color-accent);
 }
 
-@media (max-width: 780px) {
-  .site-footer {
-    align-items: flex-start;
+.site-footer__bottom {
+  width: min(var(--container-max), calc(100% - 40px));
+  margin: 0 auto;
+  padding: var(--space-5) 0 var(--space-8);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 560px) {
+  .site-footer__inner {
     flex-direction: column;
+    gap: 20px;
   }
 }
 </style>

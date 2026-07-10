@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SpringErrorAISettings">
+    <option name="models">
+      <list>
+        <ModelConfig>
+          <option name="id" value="eb125703-9f00-459d-9db8-68f53606d2f2" />
+          <option name="name" value="DeepSeek" />
+          <option name="baseUrl" value="https://api.deepseek.com" />
+          <option name="modelName" value="aa" />
+          <option name="apiKey" value="" />
+        </ModelConfig>
+      </list>
+    </option>
+    <option name="selectedModelId" value="eb125703-9f00-459d-9db8-68f53606d2f2" />
+  </component>
+</project>

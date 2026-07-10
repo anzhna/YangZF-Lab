@@ -11,19 +11,38 @@ const routes = [
     path: '/projects',
     name: 'projects',
     component: () => import('@/views/ProjectsView.vue'),
-    meta: { title: 'Projects - YangZF Lab' }
+    meta: { title: '项目 - YangZF Lab' }
   },
   {
     path: '/blog',
     name: 'blog',
     component: () => import('@/views/BlogView.vue'),
-    meta: { title: 'Blog - YangZF Lab' }
+    meta: { title: '博客 - YangZF Lab' }
+  },
+  {
+    path: '/blog/:slug',
+    name: 'post',
+    component: () => import('@/views/PostView.vue'),
+    meta: { title: '文章 - YangZF Lab' }
   },
   {
     path: '/about',
     name: 'about',
     component: () => import('@/views/AboutView.vue'),
-    meta: { title: 'About - YangZF Lab' }
+    meta: { title: '关于我 - YangZF Lab' }
+  },
+  {
+    path: '/archive',
+    name: 'archive',
+    component: () => import('@/views/ArchiveView.vue'),
+    meta: { title: '归档 - YangZF Lab' }
+  },
+  {
+    // catch-all 404:匹配所有未定义路由
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: () => import('@/views/NotFound.vue'),
+    meta: { title: '404 - YangZF Lab' }
   }
 ]
 
@@ -36,6 +55,8 @@ const router = createRouter({
 })
 
 router.afterEach((to) => {
+  // 文章详情页由 PostView 动态设置 title(含文章标题),不在此处覆盖
+  if (to.name === 'post') return
   document.title = to.meta.title || 'YangZF Lab'
 })
 
