@@ -2,25 +2,27 @@
   <footer class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__brand">
-        <strong>{{ siteConfig.owner }} Lab</strong>
-        <span>构建系统,交付作品,持续学习。</span>
+        <strong>{{ footerConfig.brand }}</strong>
       </div>
 
       <nav class="site-footer__links" aria-label="Footer links">
-        <a :href="siteConfig.github" target="_blank" rel="noreferrer">GitHub</a>
-        <a :href="`mailto:${siteConfig.email}`">邮箱</a>
+        <a
+          v-for="link in footerConfig.links"
+          :key="link.label"
+          :href="link.url"
+          :target="link.external ? '_blank' : undefined"
+          :rel="link.external ? 'noreferrer' : undefined"
+        >{{ link.label }}</a>
       </nav>
     </div>
     <div class="site-footer__bottom">
-      <span>© {{ year }} {{ siteConfig.owner }}. 保留所有权利。</span>
+      <span>© {{ footerConfig.copyright.year }} {{ footerConfig.copyright.text }}</span>
     </div>
   </footer>
 </template>
 
 <script setup>
-import { siteConfig } from '@/config/site'
-
-const year = new Date().getFullYear()
+import { footerConfig } from '@/config/footer'
 </script>
 
 <style scoped>
@@ -29,44 +31,35 @@ const year = new Date().getFullYear()
   background: var(--color-surface);
 }
 
+/* 宽度与主内容对齐:品牌靠左、链接靠右(space-between) */
 .site-footer__inner {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
   flex-wrap: wrap;
   width: min(var(--container-max), calc(100% - 40px));
   margin: 0 auto;
-  padding: var(--space-12) 0 var(--space-6);
-}
-
-.site-footer__brand {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  padding: var(--space-3) 0 var(--space-2);
 }
 
 .site-footer__brand strong {
   color: var(--color-heading);
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-}
-
-.site-footer__brand span {
-  color: var(--color-muted);
   font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .site-footer__links {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   align-items: center;
 }
 
 .site-footer__links a {
   color: var(--color-secondary);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: var(--weight-medium);
+  transition: color var(--transition-fast);
 }
 
 .site-footer__links a:hover {
@@ -76,16 +69,16 @@ const year = new Date().getFullYear()
 .site-footer__bottom {
   width: min(var(--container-max), calc(100% - 40px));
   margin: 0 auto;
-  padding: var(--space-5) 0 var(--space-8);
-  border-top: 1px solid var(--color-border);
+  padding: 0 0 var(--space-3);
   color: var(--color-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 @media (max-width: 560px) {
   .site-footer__inner {
     flex-direction: column;
-    gap: 20px;
+    align-items: flex-start;
+    gap: 10px;
   }
 }
 </style>

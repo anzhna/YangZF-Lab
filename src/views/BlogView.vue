@@ -2,8 +2,8 @@
   <section class="section-shell blog-page">
     <!-- 顶部:标题 + 简介(紧凑) -->
     <header class="blog-head">
-      <h1 class="blog-head__title">博客</h1>
-      <p class="blog-head__desc">记录学习、开发、思考与实践</p>
+      <h1 class="blog-head__title">{{ blogConfig.index.title }}</h1>
+      <p class="blog-head__desc">{{ blogConfig.index.subtitle }}</p>
     </header>
 
     <!-- 分类导航:横向 tag(动态,不含"全部") -->
@@ -49,18 +49,19 @@
 
     <!-- 空状态 -->
     <div v-else class="blog-empty">
-      <p>该分类下暂无文章。</p>
+      <p>{{ blogConfig.index.emptyText }}</p>
     </div>
   </section>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import { blogConfig } from '@/config/blog'
 import { getCategories, getPostsByCategory, posts as allPosts } from '@/utils/posts'
 
 const categories = getCategories()
 
-// 当前激活分类:null = 默认(最新5篇)
+// 当前激活分类:null = 默认(最新 N 篇)
 const activeCategory = ref(null)
 
 // 点击分类 tag:再次点击同一分类 = 取消,回到默认
@@ -68,12 +69,12 @@ const toggleCategory = (name) => {
   activeCategory.value = activeCategory.value === name ? null : name
 }
 
-// 展示文章:默认最新5篇,选中分类时显示该分类全部(按日期倒序)
+// 展示文章:默认最新 N 篇,选中分类时显示该分类全部(按日期倒序)
 const displayPosts = computed(() => {
   if (activeCategory.value) {
     return getPostsByCategory(activeCategory.value)
   }
-  return allPosts.slice(0, 5)
+  return allPosts.slice(0, blogConfig.index.latestCount)
 })
 
 const formatDate = (dateStr) => {
@@ -100,15 +101,16 @@ const formatDate = (dateStr) => {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  margin-bottom: var(--space-3);
 }
 
 .blog-head__title {
   margin: 0;
   color: var(--color-heading);
-  font-size: var(--text-xl);
+  font-size: var(--text-3xl);
   font-weight: var(--weight-semibold);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .blog-head__desc {

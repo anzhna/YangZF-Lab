@@ -3,13 +3,13 @@
     <!-- 返回链接(紧凑) -->
     <RouterLink to="/blog" class="cat-back reveal">
       <span class="cat-back__arrow">←</span>
-      博客
+      {{ blogConfig.category.backLink }}
     </RouterLink>
 
     <!-- 头部:紧凑,分类名 + 文章数一行 -->
     <header class="cat-head reveal">
       <h1 class="cat-head__title">{{ displayCategory }}</h1>
-      <span class="cat-head__count">{{ categoryPosts.length }} 篇文章</span>
+      <span class="cat-head__count">{{ categoryPosts.length }} {{ blogConfig.category.countSuffix }}</span>
     </header>
 
     <!-- 工具栏:搜索 + 排序(紧凑) -->
@@ -19,15 +19,16 @@
           v-model="keyword"
           type="search"
           class="cat-search__input"
-          placeholder="搜索本分类下的文章…"
-          aria-label="搜索文章"
+          :placeholder="blogConfig.category.searchPlaceholder"
+          :aria-label="blogConfig.category.searchLabel"
         />
       </div>
-      <select v-model="sortBy" class="cat-sort__select" aria-label="排序方式">
-        <option value="newest">最新发布</option>
-        <option value="oldest">最早发布</option>
-        <option value="reading">阅读时间</option>
-        <option value="title">标题</option>
+      <select v-model="sortBy" class="cat-sort__select" :aria-label="blogConfig.category.sortLabel">
+        <option
+          v-for="opt in blogConfig.category.sortOptions"
+          :key="opt.value"
+          :value="opt.value"
+        >{{ opt.label }}</option>
       </select>
     </div>
 
@@ -53,7 +54,7 @@
 
     <!-- 空状态 -->
     <div v-else class="cat-empty reveal">
-      <p>{{ keyword ? `没有匹配「${keyword}」的文章` : '该分类下暂无文章' }}</p>
+      <p>{{ keyword ? blogConfig.category.emptySearch(keyword) : blogConfig.category.emptyText }}</p>
     </div>
 
     <!-- 分页 -->
@@ -63,7 +64,7 @@
         type="button"
         :disabled="page === 1"
         @click="page--"
-      >上一页</button>
+      >{{ blogConfig.category.prevPage }}</button>
 
       <button
         v-for="p in pageNumbers"
@@ -79,7 +80,7 @@
         type="button"
         :disabled="page === totalPages"
         @click="page++"
-      >下一页</button>
+      >{{ blogConfig.category.nextPage }}</button>
     </nav>
   </section>
 </template>
@@ -87,6 +88,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { blogConfig } from '@/config/blog'
 import { getPostsByCategory, posts as allPosts } from '@/utils/posts'
 
 const route = useRoute()
@@ -96,7 +98,7 @@ const category = computed(() => decodeURIComponent(route.params.category))
 
 // 显示名称:all → 全部文章
 const displayCategory = computed(() =>
-  category.value === 'all' ? '全部文章' : category.value
+  category.value === 'all' ? blogConfig.category.allLabel : category.value
 )
 
 // 该分类下全部文章(all 是特殊值,返回全部)

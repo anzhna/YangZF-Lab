@@ -20,7 +20,8 @@ const routes = [
     meta: { title: '博客 - YangZF Lab' }
   },
   {
-    path: '/blog/:slug',
+    // slug 支持多级目录(如 java八股/Bean的循环依赖),用 (.*)* 匹配
+    path: '/blog/:slug(.*)*',
     name: 'post',
     component: () => import('@/views/PostView.vue'),
     meta: { title: '文章 - YangZF Lab' }

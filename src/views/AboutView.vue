@@ -1,41 +1,35 @@
 <template>
   <section class="section-shell about-page section-padding">
     <PageHeader
-      eyebrow="关于"
-      title="关于我"
-      description="这里展示学习经历、技术方向与联系方式,深入了解请加微信。"
+      :title="aboutConfig.title"
+      :description="aboutConfig.description"
     />
 
-    <div class="about-grid">
+    <div class="about-layout">
+      <!-- ============ 左侧:个人简介 ============ -->
       <section class="about-block reveal">
-        <h2 class="about-block__title">个人简介</h2>
+        <h3 class="about-block__title">{{ aboutConfig.profile.sectionTitle }}</h3>
         <dl class="profile-list">
-          <div class="profile-item">
-            <dt>学校</dt>
-            <dd>{{ profileConfig.basic.school }}</dd>
-          </div>
-          <div class="profile-item">
-            <dt>专业</dt>
-            <dd>{{ profileConfig.basic.major }}</dd>
-          </div>
-          <div class="profile-item">
-            <dt>技术方向</dt>
-            <dd>{{ profileConfig.basic.direction }}</dd>
-          </div>
-          <div class="profile-item">
-            <dt>联系方式</dt>
+          <div
+            v-for="item in aboutConfig.profile.items"
+            :key="item.label"
+            class="profile-item"
+          >
+            <dt>{{ item.label }}</dt>
             <dd>
-              <a :href="`mailto:${siteConfig.email}`" class="link">{{ siteConfig.email }}</a>
+              <a v-if="item.isEmail" :href="`mailto:${item.value}`" class="link">{{ item.value }}</a>
+              <template v-else>{{ item.value }}</template>
             </dd>
           </div>
         </dl>
       </section>
 
+      <!-- ============ 右侧:实习经历 ============ -->
       <section class="about-block reveal">
-        <h2 class="about-block__title">实习经历</h2>
+        <h3 class="about-block__title">{{ aboutConfig.experience.sectionTitle }}</h3>
         <ul class="experience-list">
           <li
-            v-for="exp in profileConfig.experiences"
+            v-for="exp in aboutConfig.experience.items"
             :key="exp.org"
             class="experience-item"
           >
@@ -52,16 +46,17 @@
 
 <script setup>
 import PageHeader from '@/components/common/PageHeader.vue'
-import { siteConfig } from '@/config/site'
-import { profileConfig } from '@/config/profile'
+import { aboutConfig } from '@/config/about'
 </script>
 
 <style scoped>
-.about-grid {
+/* ============ 左右两栏:个人简介 | 实习经历 ============ */
+.about-layout {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
-  margin-top: var(--space-8);
+  grid-template-columns: 35fr 65fr;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  align-items: start;
 }
 
 .about-block {
@@ -69,10 +64,6 @@ import { profileConfig } from '@/config/profile'
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-}
-
-.about-block:nth-child(1) {
-  grid-column: 1 / -1;
 }
 
 .about-block__title {
@@ -92,7 +83,7 @@ import { profileConfig } from '@/config/profile'
 
 .profile-item {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 100px 1fr;
   gap: var(--space-4);
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-border);
@@ -172,9 +163,11 @@ import { profileConfig } from '@/config/profile'
   line-height: 1.6;
 }
 
+/* —— 响应式:移动端恢复上下布局 —— */
 @media (max-width: 760px) {
-  .about-grid {
+  .about-layout {
     grid-template-columns: 1fr;
+    gap: var(--space-5);
   }
 
   .profile-item {

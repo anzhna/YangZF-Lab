@@ -5,9 +5,9 @@
       <div class="hero">
         <!-- 左侧:个人介绍 -->
         <div class="hero__left hero-fade-up">
-          <p class="hero__eyebrow">{{ siteConfig.headline }}</p>
-          <h1 class="hero__title">{{ siteConfig.name }}</h1>
-          <p class="hero__intro">{{ siteConfig.intro }}</p>
+          <p class="hero__eyebrow">{{ homeConfig.hero.eyebrow }}</p>
+          <h1 class="hero__title">{{ homeConfig.hero.title }}</h1>
+          <p class="hero__intro">{{ homeConfig.hero.intro }}</p>
           <div class="hero__actions hero-fade-up-delay-2">
             <n-button
               type="primary"
@@ -15,7 +15,7 @@
               class="hero__btn-primary"
               @click="goProjects"
             >
-              查看项目
+              {{ homeConfig.hero.primaryBtn }}
               <template #icon>
                 <n-icon :component="ArrowForwardOutline" />
               </template>
@@ -29,99 +29,14 @@
               <template #icon>
                 <n-icon :component="LogoGithub" />
               </template>
-              GitHub
+              {{ homeConfig.hero.secondaryBtn }}
             </n-button>
           </div>
         </div>
 
-        <!-- 右侧:Developer Profile -->
-        <aside class="hero__right hero-fade-up-delay-1" aria-label="开发者信息面板">
-          <div class="profile-card">
-            <!-- 卡片头:头像 + 姓名 + 角色 + 访客计数 -->
-            <header class="profile-card__header">
-              <div class="profile-card__id">
-                <div class="profile-card__avatar">Y</div>
-                <div>
-                  <p class="profile-card__name">{{ siteConfig.owner }}</p>
-                  <p class="profile-card__role">{{ heroDashboard.role }}</p>
-                </div>
-              </div>
-              <button
-                class="profile-card__visitor"
-                type="button"
-                :disabled="hasCounted"
-                :title="hasCounted ? '感谢你的来访' : '点我 +1'"
-                @click="handleVisitorClick"
-              >
-                <span class="profile-card__visitor-dot"></span>
-                <span class="profile-card__visitor-num">{{ visitorCount }}</span>
-                <span class="profile-card__visitor-label">位访客</span>
-              </button>
-            </header>
-
-            <!-- 一句简介 -->
-            <p class="profile-card__bio">{{ heroDashboard.bio }}</p>
-
-            <!-- Currently Building -->
-            <section class="profile-card__section">
-              <h4 class="profile-card__section-title">{{ heroDashboard.currentlyBuilding.label }}</h4>
-              <ul class="profile-card__projects">
-                <li
-                  v-for="item in heroDashboard.currentlyBuilding.items"
-                  :key="item.name"
-                  class="profile-card__project"
-                >
-                  <span class="profile-card__project-name">{{ item.name }}</span>
-                  <span class="profile-card__project-desc">{{ item.desc }}</span>
-                </li>
-              </ul>
-            </section>
-
-            <!-- Current Focus -->
-            <section class="profile-card__section">
-              <h4 class="profile-card__section-title">{{ heroDashboard.currentFocus.label }}</h4>
-              <div class="profile-card__chips">
-                <span
-                  v-for="item in heroDashboard.currentFocus.items"
-                  :key="item"
-                  class="profile-card__chip"
-                >{{ item }}</span>
-              </div>
-            </section>
-
-            <!-- Latest Update -->
-            <section class="profile-card__section">
-              <h4 class="profile-card__section-title">{{ heroDashboard.latestUpdate.label }}</h4>
-              <ul class="profile-card__updates">
-                <li
-                  v-for="item in heroDashboard.latestUpdate.items"
-                  :key="item.text"
-                  class="profile-card__update"
-                >
-                  <span class="profile-card__update-time">{{ item.time }}</span>
-                  <span class="profile-card__update-text">{{ item.text }}</span>
-                </li>
-              </ul>
-            </section>
-
-            <!-- Tech Stack -->
-            <section class="profile-card__section">
-              <h4 class="profile-card__section-title">{{ heroDashboard.techStack.label }}</h4>
-              <div class="profile-card__chips profile-card__chips--mono">
-                <span
-                  v-for="item in heroDashboard.techStack.items"
-                  :key="item"
-                  class="profile-card__chip profile-card__chip--mono"
-                >{{ item }}</span>
-              </div>
-            </section>
-
-            <!-- Last Updated -->
-            <footer class="profile-card__footer">
-              <span class="profile-card__footer-dot"></span>
-              <span>{{ heroDashboard.lastUpdated }}</span>
-            </footer>
-          </div>
+        <!-- 右侧:AI 助手 -->
+        <aside class="hero__right hero-fade-up-delay-1" aria-label="AI 助手">
+          <ChatWindow />
         </aside>
       </div>
 
@@ -132,7 +47,7 @@
         aria-label="向下滚动查看更多"
         @click="scrollToNext"
       >
-        <span class="scroll-indicator__text">向下探索</span>
+        <span class="scroll-indicator__text">{{ homeConfig.scrollIndicator }}</span>
         <span class="scroll-indicator__arrow">↓</span>
       </button>
     </section>
@@ -144,11 +59,11 @@
     <section class="block section-shell">
       <header class="block__head reveal">
         <div>
-          <h2 class="block__title">精选项目</h2>
-          <p class="block__desc">近期落地的代表作品,涵盖后端架构与 AI 应用</p>
+          <h2 class="block__title">{{ homeConfig.featured.title }}</h2>
+          <p class="block__desc">{{ homeConfig.featured.desc }}</p>
         </div>
         <RouterLink to="/projects" class="block__more">
-          全部项目
+          {{ homeConfig.featured.moreLink }}
           <n-icon :component="ArrowForwardOutline" />
         </RouterLink>
       </header>
@@ -171,7 +86,7 @@
             >{{ tech }}</span>
           </div>
           <div class="featured-card__foot">
-            <span class="featured-card__link">查看详情</span>
+            <span class="featured-card__link">{{ homeConfig.featured.viewDetail }}</span>
             <n-icon :component="ArrowForwardOutline" class="featured-card__icon" />
           </div>
         </RouterLink>
@@ -182,12 +97,12 @@
     <section class="block section-shell">
       <header class="block__head reveal">
         <div>
-          <h2 class="block__title">技术栈</h2>
-          <p class="block__desc">按方向归类,标注当前主要用途</p>
+          <h2 class="block__title">{{ homeConfig.tech.title }}</h2>
+          <p class="block__desc">{{ homeConfig.tech.desc }}</p>
         </div>
       </header>
       <div class="tech-grid reveal">
-        <div v-for="group in techGroups" :key="group.label" class="tech-group">
+        <div v-for="group in homeConfig.tech.groups" :key="group.label" class="tech-group">
           <div class="tech-group__head">
             <span class="tech-group__icon">{{ group.icon }}</span>
             <div>
@@ -206,11 +121,11 @@
     <section class="block section-shell">
       <header class="block__head reveal">
         <div>
-          <h2 class="block__title">最新博客</h2>
-          <p class="block__desc">最近的写作与思考</p>
+          <h2 class="block__title">{{ homeConfig.blog.title }}</h2>
+          <p class="block__desc">{{ homeConfig.blog.desc }}</p>
         </div>
         <RouterLink to="/blog" class="block__more">
-          查看全部
+          {{ homeConfig.blog.moreLink }}
           <n-icon :component="ArrowForwardOutline" />
         </RouterLink>
       </header>
@@ -236,9 +151,10 @@ import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowForwardOutline, LogoGithub } from '@vicons/ionicons5'
 import { siteConfig } from '@/config/site'
-import { heroDashboard } from '@/config/hero'
+import { homeConfig } from '@/config/home'
 import { projects } from '@/config/projects'
 import { getLatestPosts } from '@/utils/posts'
+import ChatWindow from '@/components/chat/ChatWindow.vue'
 
 const router = useRouter()
 const goProjects = () => router.push('/projects')
@@ -269,46 +185,14 @@ const formatPostDate = (dateStr) => {
   return `${year}.${month}`
 }
 
-// 技术栈分类
-const techGroups = [
-  {
-    label: '后端',
-    icon: 'B',
-    hint: '业务核心,服务端主力',
-    items: ['Java', 'SpringBoot', 'SpringCloud', 'RabbitMQ']
-  },
-  {
-    label: '数据存储',
-    icon: 'D',
-    hint: '缓存、关系库与图数据库',
-    items: ['Redis', 'MySQL', 'Neo4j', 'Seata']
-  },
-  {
-    label: 'AI 应用',
-    icon: 'A',
-    hint: '检索增强与知识库构建',
-    items: ['RAG', 'RagFlow', '百炼大模型', '向量检索']
-  },
-  {
-    label: '前端',
-    icon: 'F',
-    hint: '个人门户与 Demo 工程化',
-    items: ['Vue3', 'Vite', 'Naive UI', 'Vue Router']
-  }
-]
-
-/* —— 访客计数器 ——
+/* —— 访客计数器(自动统计,无 UI)——
  * 规则:
- *   1. 进入页面时读取 localStorage 中的累计访客数
- *   2. 访客可手动点击按钮 +1(每位访客本次会话仅可点一次)
- *   3. 若访客未点击就关闭页面,在 beforeunload 时自动 +1
- *   4. 使用 sessionStorage 标记本次会话是否已计数,避免刷新重复 +1
+ *   1. 每个浏览器会话(关闭标签页后清除)首次访问时,关闭页面自动 +1
+ *   2. 刷新页面不重复计数(sessionStorage 在刷新时保留)
+ *   3. 计数存储在 localStorage,持久化
  */
 const VISITOR_KEY = 'yangzf_visitor_count'
 const SESSION_KEY = 'yangzf_visitor_counted'
-
-const visitorCount = ref(0)
-const hasCounted = ref(false)
 
 const readCount = () => {
   const raw = localStorage.getItem(VISITOR_KEY)
@@ -320,28 +204,15 @@ const writeCount = (num) => {
   localStorage.setItem(VISITOR_KEY, String(num))
 }
 
-// 点击 +1(每位访客本次会话仅一次)
-const handleVisitorClick = () => {
-  if (hasCounted.value) return
-  visitorCount.value += 1
-  writeCount(visitorCount.value)
-  hasCounted.value = true
+// 关闭前自动 +1(仅当本次会话尚未计数)
+const handleBeforeUnload = () => {
+  if (sessionStorage.getItem(SESSION_KEY) === '1') return
+  const next = readCount() + 1
+  writeCount(next)
   sessionStorage.setItem(SESSION_KEY, '1')
 }
 
-// 关闭前自动 +1(仅当本次会话尚未计数)
-const handleBeforeUnload = () => {
-  if (hasCounted.value) return
-  const next = readCount() + 1
-  writeCount(next)
-}
-
 onMounted(() => {
-  visitorCount.value = readCount()
-  // 若本次会话已计数(例如刷新页面),恢复标记
-  if (sessionStorage.getItem(SESSION_KEY) === '1') {
-    hasCounted.value = true
-  }
   window.addEventListener('beforeunload', handleBeforeUnload)
 })
 
@@ -389,15 +260,17 @@ onBeforeUnmount(() => {
 }
 
 .hero__left {
-  flex: 0 0 45%;
-  max-width: 45%;
+  flex: 0 0 38%;
+  max-width: 38%;
 }
 
 .hero__right {
-  flex: 0 0 55%;
-  max-width: 55%;
+  flex: 0 0 62%;
+  max-width: 62%;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  height: 680px;
 }
 
 /* —— 左侧 —— */
@@ -1076,7 +949,7 @@ onBeforeUnmount(() => {
   }
 
   .hero__right {
-    justify-content: stretch;
+    height: 560px;
   }
 
   .featured-grid,

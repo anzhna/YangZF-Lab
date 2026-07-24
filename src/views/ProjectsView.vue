@@ -1,16 +1,15 @@
 <template>
   <section class="section-shell projects-page section-padding">
     <PageHeader
-      eyebrow="项目实验室"
-      title="项目"
-      description="我真正完成或正在完成的项目,聚焦解决实际工程问题。"
+      :title="projectsConfig.title"
+      :description="projectsConfig.description"
     />
 
     <!-- ============ 核心项目 ============ -->
     <section v-if="featuredProjects.length" class="projects-section">
       <header class="projects-section__head reveal">
-        <h2 class="projects-section__title">核心项目</h2>
-        <p class="projects-section__desc">近期投入精力最多的代表作品</p>
+        <h2 class="projects-section__title">{{ projectsConfig.featured.title }}</h2>
+        <p class="projects-section__desc">{{ projectsConfig.featured.desc }}</p>
       </header>
 
       <div class="featured-grid">
@@ -27,8 +26,8 @@
     <!-- ============ 更多项目 ============ -->
     <section v-if="moreProjects.length" class="projects-section">
       <header class="projects-section__head reveal">
-        <h2 class="projects-section__title">更多项目</h2>
-        <p class="projects-section__desc">GitHub 上的其它公开项目</p>
+        <h2 class="projects-section__title">{{ projectsConfig.more.title }}</h2>
+        <p class="projects-section__desc">{{ projectsConfig.more.desc }}</p>
       </header>
 
       <div class="more-grid">
@@ -47,7 +46,7 @@
 <script setup>
 import PageHeader from '@/components/common/PageHeader.vue'
 import ProjectCard from '@/components/project/ProjectCard.vue'
-import { projects } from '@/config/projects'
+import { projects, projectsConfig } from '@/config/projects'
 
 // 仅展示 visible 为 true 的项目
 const visibleProjects = projects.filter((p) => p.visible)
@@ -63,7 +62,13 @@ const moreProjects = visibleProjects.filter((p) => !p.featured && p.name)
 .projects-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-10);
+  padding-top: 0;
+}
+
+/* 减少页面顶部留白,让大标题更快进入视野 */
+.projects-page :deep(.page-header) {
+  padding-top: var(--space-6);
 }
 
 .projects-section {

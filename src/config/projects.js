@@ -1,6 +1,7 @@
 /**
- * 项目列表配置
+ * 项目(Projects)页面配置
  * ==============================
+ * 职责:项目数据 + Projects 页面所有静态文字
  * 以后只需修改本文件即可更新整个 Projects 页面与首页「精选项目」,无需修改组件代码。
  *
  * 数据结构说明:
@@ -12,8 +13,6 @@
  * - detail: 项目详情页地址(可为内链 '/projects/xxx' 或外链)
  * - featured: 是否展示在「核心项目」区域(true 展示大卡片,首页精选项目也取 featured)
  * - visible: 是否在页面展示(false 则完全隐藏)
- *
- * 后续可接入:GitHub API 自动同步、CMS 后台、Markdown 项目详情
  */
 
 export const projects = [
@@ -97,4 +96,26 @@ export const projectStatus = {
   completed: { label: '已完成', dot: '#22c55e' },
   in_progress: { label: '开发中', dot: '#eab308' },
   deprecated: { label: '已停止维护', dot: '#9ca3af' }
+}
+
+// —— 页面静态文字 ——
+export const projectsConfig = {
+  // 页面头部
+  title: '项目',
+  description: '我真正完成或正在完成的项目,聚焦解决实际工程问题。',
+
+  // 核心项目区
+  featured: {
+    title: '核心项目',
+    desc: '近期投入精力最多的代表作品'
+  },
+
+  // 更多项目区
+  more: {
+    title: '更多项目',
+    desc: 'GitHub 上的其它公开项目'
+  },
+
+  // 空状态
+  emptyText: '暂无项目。'
 }

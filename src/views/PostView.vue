@@ -1,10 +1,11 @@
 <template>
-  <article v-if="meta" class="post-page section-shell section-padding">
+  <div class="post-page-root">
+    <article v-if="meta" class="post-page section-shell section-padding">
     <!-- 返回链接 -->
-    <RouterLink to="/blog" class="post-page__back">
+    <a href="/" class="post-page__back" @click.prevent="goToHome">
       <span class="post-page__back-arrow">←</span>
-      返回博客
-    </RouterLink>
+      {{ blogConfig.post.backLink }}
+    </a>
 
     <!-- 文章头部 -->
     <header class="post-page__head">
@@ -12,14 +13,14 @@
       <div class="post-page__meta">
         <time class="post-page__date">{{ meta.date }}</time>
         <span v-if="meta.tag" class="post-page__tag">{{ meta.tag }}</span>
-        <span class="post-page__reading">{{ meta.readingTime }} 分钟阅读</span>
+        <span class="post-page__reading">{{ meta.readingTime }} {{ blogConfig.post.readingSuffix }}</span>
       </div>
     </header>
 
     <!-- 正文 + 右侧 TOC(桌面端) -->
     <div class="post-page__body">
       <!-- 加载状态 -->
-      <div v-if="loading" class="post-page__loading">加载中…</div>
+      <div v-if="loading" class="post-page__loading">{{ blogConfig.post.loadingText }}</div>
 
       <!-- Markdown 正文 -->
       <div
@@ -31,7 +32,7 @@
 
       <!-- 右侧目录(仅桌面端显示) -->
       <aside v-if="toc.length && !loading" class="post-toc" aria-label="文章目录">
-        <p class="post-toc__title">目录</p>
+        <p class="post-toc__title">{{ blogConfig.post.tocTitle }}</p>
         <nav class="post-toc__nav">
           <a
             v-for="item in toc"
@@ -52,7 +53,7 @@
         :to="`/blog/${adjacent.prev.slug}`"
         class="post-nav__item post-nav__item--prev"
       >
-        <span class="post-nav__label">上一篇</span>
+        <span class="post-nav__label">{{ blogConfig.post.prevLabel }}</span>
         <span class="post-nav__title">{{ adjacent.prev.title }}</span>
       </RouterLink>
       <span v-else class="post-nav__item post-nav__item--placeholder"></span>
@@ -62,7 +63,7 @@
         :to="`/blog/${adjacent.next.slug}`"
         class="post-nav__item post-nav__item--next"
       >
-        <span class="post-nav__label">下一篇</span>
+        <span class="post-nav__label">{{ blogConfig.post.nextLabel }}</span>
         <span class="post-nav__title">{{ adjacent.next.title }}</span>
       </RouterLink>
       <span v-else class="post-nav__item post-nav__item--placeholder"></span>
@@ -70,7 +71,7 @@
 
     <!-- 相关文章推荐:同标签,最多 3 篇 -->
     <section v-if="!loading && relatedPosts.length" class="post-related">
-      <h3 class="post-related__title">相关文章</h3>
+      <h3 class="post-related__title">{{ blogConfig.post.relatedTitle }}</h3>
       <div class="post-related__grid">
         <RouterLink
           v-for="post in relatedPosts"
@@ -88,11 +89,11 @@
 
   <!-- 文章不存在时的兜底 -->
   <section v-else class="section-shell section-padding post-page__not-found-wrap">
-    <p class="post-page__not-found">文章不存在或已被删除。</p>
-    <RouterLink to="/blog" class="post-page__back">
+    <p class="post-page__not-found">{{ blogConfig.post.notFoundText }}</p>
+    <a href="/" class="post-page__back" @click.prevent="goToHome">
       <span class="post-page__back-arrow">←</span>
-      返回博客
-    </RouterLink>
+      {{ blogConfig.post.backLink }}
+    </a>
   </section>
 
   <!-- 返回顶部按钮 -->
@@ -107,11 +108,13 @@
       <span class="back-to-top__arrow">↑</span>
     </button>
   </Transition>
+  </div>
 </template>
 
 <script setup>
 import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { blogConfig } from '@/config/blog'
 import {
   getPostBySlug,
   loadPostContent,
@@ -120,9 +123,21 @@ import {
 } from '@/utils/posts'
 
 const route = useRoute()
+const router = useRouter()
+
+// —— 返回主页:统一用 router.push,避免 router.go(-1) 在直接访问/刷新时无历史记录 ——
+const goToHome = () => {
+  router.push('/')
+}
+
+// vue-router 的 :slug(.*)* 会把多级路径解析成数组,这里统一拍平成字符串
+const slug = computed(() => {
+  const s = route.params.slug
+  return Array.isArray(s) ? s.join('/') : s
+})
 
 // —— 文章元数据(同步,轻量,来自列表) ——
-const meta = computed(() => getPostBySlug(route.params.slug))
+const meta = computed(() => getPostBySlug(slug.value))
 
 // —— 文章完整内容(异步按需加载) ——
 const postContent = ref(null)
@@ -273,9 +288,9 @@ const loadPost = async (slug) => {
 
 // 监听路由 slug 变化,重新加载
 watch(
-  () => route.params.slug,
-  (slug) => {
-    if (slug) loadPost(slug)
+  slug,
+  (s) => {
+    if (s) loadPost(s)
   },
   { immediate: true }
 )

@@ -1,56 +1,50 @@
 /**
- * 博客文章配置
- * 后续 CMS 可管理文章 CRUD,此处为占位数据
+ * 博客(Blog)页面配置
+ * ==============================
+ * 职责:博客列表页、分类页、文章详情页的所有静态文字
+ * 文章数据由 src/utils/posts.js 从 Markdown 读取,不放在这里
  */
+
 export const blogConfig = {
-  // 博客状态
-  status: {
-    badge: '开发中',
-    title: '博客功能正在搭建',
-    desc: '计划以 Markdown 沉淀 Java、Redis、MySQL、分布式系统笔记,并按技术标签、项目关联与发布时间组织展示。'
+  // —— 博客首页 ——
+  index: {
+    title: '博客',
+    subtitle: '记录学习、开发、思考与实践',
+    // 默认展示最新文章数量
+    latestCount: 5,
+    // 空状态
+    emptyText: '该分类下暂无文章。'
   },
 
-  // 路线图
-  roadmap: [
-    {
-      title: 'Markdown Blog',
-      desc: '将文章以 Markdown 文件维护,适合沉淀 Java、Redis、MySQL、分布式系统笔记。'
-    },
-    {
-      title: 'VitePress Integration',
-      desc: '把系统化文档迁移到 VitePress,形成独立的知识库和教程入口。'
-    },
-    {
-      title: 'Article Showcase',
-      desc: '按技术标签、项目关联和发布时间展示文章,和项目页形成互相引用。'
-    }
-  ],
+  // —— 分类页(/category/:category)——
+  category: {
+    backLink: '博客',
+    allLabel: '全部文章',
+    countSuffix: '篇文章',
+    searchPlaceholder: '搜索本分类下的文章…',
+    searchLabel: '搜索文章',
+    sortLabel: '排序方式',
+    sortOptions: [
+      { value: 'newest', label: '最新发布' },
+      { value: 'oldest', label: '最早发布' },
+      { value: 'reading', label: '阅读时间' },
+      { value: 'title', label: '标题' }
+    ],
+    prevPage: '上一页',
+    nextPage: '下一页',
+    emptyText: '该分类下暂无文章',
+    emptySearch: (kw) => `没有匹配「${kw}」的文章`
+  },
 
-  // 最新文章(占位,后续 CMS 管理)
-  latestPosts: [
-    {
-      date: '2026.07',
-      title: 'Redis 多级缓存实战:从布隆过滤器到缓存雪崩防御',
-      tag: 'Redis',
-      excerpt: '深入分析多级缓存架构的设计与落地,涵盖布隆过滤器、缓存穿透、雪崩、击穿的全套防御方案。'
-    },
-    {
-      date: '2026.06',
-      title: 'RAG 系统拆解:文档切分、向量检索与 Rerank',
-      tag: 'AI',
-      excerpt: '从 0 到 1 搭建 RAG 知识库,理解文档切分策略、向量检索原理与重排序模型的作用。'
-    },
-    {
-      date: '2026.05',
-      title: 'Seata 分布式事务在挂号系统中的落地',
-      tag: '分布式',
-      excerpt: '结合医院挂号系统,讲解 Seata AT 模式的工作原理与生产环境踩坑记录。'
-    },
-    {
-      date: '2026.04',
-      title: '从 0 到 1 搭建个人门户:Vue3 + Vite + Naive UI',
-      tag: '前端',
-      excerpt: '记录个人网站从设计到部署的完整流程,分享极简风格的设计决策与组件封装。'
-    }
-  ]
+  // —— 文章详情页 ——
+  post: {
+    backLink: '返回主页',
+    readingSuffix: '分钟阅读',
+    tocTitle: '目录',
+    prevLabel: '上一篇',
+    nextLabel: '下一篇',
+    relatedTitle: '相关文章',
+    notFoundText: '文章不存在或已被删除。',
+    loadingText: '加载中…'
+  }
 }
