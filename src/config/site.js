@@ -10,7 +10,7 @@ export const siteConfig = {
   name: 'YangZF Lab',
   owner: 'YangZF',
   headline: 'Java 后端 / AI 应用开发',
-  intro: '专注 Java 后端、AI 应用开发与工程化实践。',
+  intro: '欢迎来到我的博客。',
 
   // —— 联系方式 ——
   github: 'https://github.com/anzhna',

@@ -10,7 +10,7 @@ import { siteConfig } from './site'
 export const aboutConfig = {
   // —— 页面头部 ——
   title: '关于我',
-  description: '这里展示学习经历、技术方向与联系方式,深入了解请加微信。',
+  description: '这里展示我的个人信息,深入了解加我微信。',
 
   // —— 个人简介(左侧)——
   profile: {
@@ -31,13 +31,13 @@ export const aboutConfig = {
         period: '2026.01 — 2026.04',
         org: '新开普股份有限公司',
         role: 'ai应用开发实习生',
-        desc: '参与公司教学平台ai助手开发,平台内部教学演示系统开发。'
+        desc: '参与公司教学平台1.0的开发,主要负责java端和python端ai助手问答方向。'
       },
       {
         period: '2024.07 — 2025.02',
         org: '上海宇据科技有限公司',
         role: '软件开发实习生',
-        desc: '参与数据平台后端开发,设计用户排行榜等内容。'
+        desc: '参与数据平台后端开发,设计ai排行榜、抽奖等内容。'
       }
     ]
   },

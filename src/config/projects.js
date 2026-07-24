@@ -18,7 +18,7 @@
 export const projects = [
   {
     name: 'spring error ai',
-    desc: 'Spring Boot 开发者的 AI 错误诊断助手，让异常分析更快、更准确。',
+    desc: 'Spring Boot 开发者的 AI 错误诊断助手，让异常分析更快、更准确。1.0版本已经上架idea插件市场。',
     tech: ['Java', 'IntelliJ Platform SDK', 'Gradle', 'Swing'],
     status: 'in_progress',
     github: 'https://github.com/anzhna/spring-error-ai',
@@ -102,7 +102,7 @@ export const projectStatus = {
 export const projectsConfig = {
   // 页面头部
   title: '项目',
-  description: '我真正完成或正在完成的项目,聚焦解决实际工程问题。',
+  description: '我已经完成或正在完成的项目。',
 
   // 核心项目区
   featured: {

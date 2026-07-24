@@ -20,7 +20,7 @@ export const homeConfig = {
   // —— Hero 右侧开发者面板 ——
   dashboard: {
     role: 'Java Backend / AI Application Developer',
-    bio: '专注高并发后端架构与 RAG 知识库系统落地。',
+    bio: '欢迎来到我的博客。',
 
     availability: {
       label: '实习意向',
@@ -71,7 +71,7 @@ export const homeConfig = {
   // —— 精选项目模块 ——
   featured: {
     title: '精选项目',
-    desc: '近期落地的代表作品,涵盖后端架构与 AI 应用',
+    desc: '近期开发或完成的项目,涵盖后端架构与 AI 应用',
     moreLink: '全部项目',
     viewDetail: '查看详情'
   },
@@ -91,7 +91,7 @@ export const homeConfig = {
         label: '数据库与中间件',
         icon: 'D',
         hint: '存储、缓存与消息队列',
-        items: ['MySQL', 'Redis', 'RabbitMQ', 'Redisson', 'Seata']
+        items: ['MySQL', 'Redis', 'RabbitMQ', 'Redisson']
       },
       {
         label: 'AI 应用开发',
