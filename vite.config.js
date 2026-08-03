@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 
 import { join, basename, relative } from 'node:path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import legacy from '@vitejs/plugin-legacy'
 import MarkdownIt from 'markdown-it'
 import markdownItHighlightjs from 'markdown-it-highlightjs'
 import matter from 'gray-matter'
@@ -178,10 +179,26 @@ function rssPlugin() {
 }
 
 export default defineConfig({
-  plugins: [vue(), markdownPlugin(), rssPlugin()],
+  plugins: [
+    vue(),
+    // 旧浏览器兼容:生成两份 bundle,现代浏览器走 modern,旧浏览器走 legacy + polyfill
+    // 解决部署后部分浏览器(旧 Safari / 旧 Chrome / 国产浏览器)白屏问题
+    legacy({
+      // 覆盖主流浏览器 95%+ 用户,不含 IE(Vue 3 需要 Proxy,IE 不支持)
+      targets: ['defaults', 'not dead', '> 0.3%', 'not op_mini all'],
+      modernPolyfills: true,
+      renderLegacyChunks: true,
+      additionalLegacyPolyfills: ['regenerator-runtime/runtime']
+    }),
+    markdownPlugin(),
+    rssPlugin()
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
+  },
+  build: {
+    minify: 'terser'
   }
 })
